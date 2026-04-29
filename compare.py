@@ -24,6 +24,9 @@ TEST_CSVS = {
         "file_with_synonyms_columns_missing_data - final_testing_csv_with_synonym_headers.csv"
     ),
     "Invoice CSV": os.path.join(ROOT, "..", "Invoice.csv"),
+    "Trap Names CSV": os.path.join(ROOT, "..", "trap_names.csv"),
+    "ERP Abbreviations CSV": os.path.join(ROOT, "..", "erp_abbreviations.csv"),
+    "Almost Right CSV": os.path.join(ROOT, "..", "almost_right.csv"),
 }
 
 

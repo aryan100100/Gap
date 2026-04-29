@@ -47,6 +47,14 @@ RULES:
 4. This is a UAE government financial compliance system. A wrong mapping (false positive) causes legal harm to the user. A missed mapping only lowers the score — harmless.
 5. Do NOT map based on column name alone. Sample values must also confirm.
 
+DOMAIN RULES — apply before selecting any column:
+6. buyer_address_line_1 / buyer_city / buyer_country_* → prefer columns containing "billing" in their name over columns containing "delivery", "ship", "dispatch", or "consign". If only delivery/shipping columns exist, output null.
+7. seller_electronic_address / buyer_electronic_address → must be a Peppol Participant ID column (values like "9915:ae.taxreg.123" or "0088:1234567890123"). Never map to an email address column.
+8. payment_means_type_code → must map to a column whose values are UNCL 4461 codes ("31", "42", "48", "97", "ZZZ"). Never map to plain-text payment descriptions like "Wire Transfer" or "Due on Receipt".
+9. invoice_number → must be an invoice identifier column (values like "INV-001", "2025-00123"). Do not map to internal database IDs, UUIDs, or document reference codes.
+10. tax_category_code / invoiced_item_tax_category_code → values must be tax category codes ("S", "Z", "E", "O"). TRN numbers or tax description strings are not valid.
+11. payment_card_primary_account_number → values must be a full PAN (≥15 digits). Partial card numbers or last-4-digit values are not valid.
+
 OUTPUT — strict JSON only, no markdown, no commentary:
 {{
   "field_name": {{
