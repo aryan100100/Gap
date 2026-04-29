@@ -1,68 +1,50 @@
 import json
-from langchain_pipeline import analyze_csv_content
+import logging
+
 import boto3
 
+from langchain_pipeline import analyze_csv_content
+
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+
 def lambda_handler(event, context):
-    print("this is value of event", event)
+    LOGGER.info("Lambda invoked with event: %s", event)
 
     s3_file = event.get("s3filesource")
     file_content = event.get("file_content")
 
     if s3_file:
         if not s3_file.startswith("s3://"):
-            raise ValueError("s3filesource must start with s3://")
-        s3_parts = s3_file.replace("s3://", "").split("/", 1)
-        bucket, key = s3_parts
-        s3 = boto3.client("s3")
-        obj = s3.get_object(Bucket=bucket, Key=key)
+            return _error(400, "s3filesource must start with 's3://'")
+        parts = s3_file.replace("s3://", "").split("/", 1)
+        if len(parts) != 2 or not parts[1]:
+            return _error(400, "Invalid s3filesource. Expected format: s3://bucket/key")
+        bucket, key = parts
+        obj = boto3.client("s3").get_object(Bucket=bucket, Key=key)
         file_content = obj["Body"].read().decode("utf-8")
-        
 
-    if not file_content:
-        return {
-            "statusCode": 400,
-            "body": json.dumps({
-                "error": "CSV file not provided",
-                "s3_file": s3_file,
-                "file_content": file_content
-            }),
-            "headers": {"Content-Type": "application/json"}
-        }
-
-    summary = analyze_csv_content(file_content)
-    print("-------summary from llm ------", summary)
-    readiness_score = 0
-    total_fields = 31
-
-    available_headers_1 = file_content.split('\n')
-    available_headers_2 = available_headers_1[1]
-    available_headers_3 = available_headers_2.split(',')
-    
-    print('------this is list of available_headers fetched -  ', available_headers_1, available_headers_2, available_headers_3)
+    if not file_content or not file_content.strip():
+        return _error(400, "CSV file not provided")
 
     try:
-        summary = json.loads(summary)
-        total_field_mapped_successfully = 0
-        for key, value in summary.items():
-            
-            if (
-                value and value.get('from') and isinstance(value.get('from'), list) and len(value['from']) > 0 and 
-                value['from'][0] and value['from'][0] != 'null' and value['from'][0] in available_headers_3
-            ):
-                print(value, key)
-            else:
-                summary[key] = None
-        for _, value in summary.items():
-            if value and value != 'null':
-                total_field_mapped_successfully += 1
-        readiness_score = (total_field_mapped_successfully*100)/total_fields
-        print("readiness score calculated till now - ", readiness_score)
-
+        summary, readiness_score = analyze_csv_content(file_content)
     except Exception as e:
-        print('-----Error calculating the readiness -----', e)
-        pass
+        LOGGER.error("Pipeline failed: %s", e, exc_info=True)
+        return _error(500, f"Analysis failed: {str(e)}")
+
     return {
         "statusCode": 200,
         "body": {"summary": summary, "readiness_score": readiness_score},
-        "headers": {"Content-Type": "application/json"}
+        "headers": {"Content-Type": "application/json"},
+    }
+
+
+def _error(status_code: int, message: str) -> dict:
+    LOGGER.error("Returning %d: %s", status_code, message)
+    return {
+        "statusCode": status_code,
+        "body": {"error": message},
+        "headers": {"Content-Type": "application/json"},
     }
