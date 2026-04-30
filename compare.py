@@ -7,12 +7,13 @@ Usage:
     AWS_PROFILE=tca-dev python compare.py --csv path/to/file.csv
 """
 
-import sys
-import os
-import json
-import subprocess
 import argparse
+import json
+import os
+import subprocess
+import sys
 import warnings
+
 warnings.filterwarnings("ignore")
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +21,9 @@ RUNNER = os.path.join(ROOT, "runner.py")
 
 TEST_CSVS = {
     "Synonym CSV": os.path.join(
-        ROOT, "..",
-        "file_with_synonyms_columns_missing_data - final_testing_csv_with_synonym_headers.csv"
+        ROOT,
+        "..",
+        "file_with_synonyms_columns_missing_data - final_testing_csv_with_synonym_headers.csv",
     ),
     "Invoice CSV": os.path.join(ROOT, "..", "Invoice.csv"),
     "Trap Names CSV": os.path.join(ROOT, "..", "trap_names.csv"),
@@ -58,7 +60,9 @@ def run_version(version: str, csv_path: str) -> dict:
 
 
 def print_comparison(csv_label: str, r1: dict, r2: dict):
-    all_fields = sorted(set(list(r1.get("summary", {}).keys()) + list(r2.get("summary", {}).keys())))
+    all_fields = sorted(
+        set(list(r1.get("summary", {}).keys()) + list(r2.get("summary", {}).keys()))
+    )
 
     print(f"\n{'=' * 80}")
     print(f"  {csv_label}")
@@ -97,23 +101,29 @@ def print_comparison(csv_label: str, r1: dict, r2: dict):
         print(f"  {field:<38} {v1_str:<14} {v2_str:<14} {note}")
 
     fp_candidates = [
-        f for f in all_fields
-        if r1.get("summary", {}).get(f) and not r2.get("summary", {}).get(f)
+        f for f in all_fields if r1.get("summary", {}).get(f) and not r2.get("summary", {}).get(f)
     ]
     if fp_candidates:
-        print(f"\n  ⚠  False positives in v1 (mapped by v1, rejected by v2 critic):")
+        print("\n  ⚠  False positives in v1 (mapped by v1, rejected by v2 critic):")
         for f in fp_candidates:
-            col = r1["summary"][f].get("from", [None])[0] if isinstance(r1["summary"].get(f), dict) else "?"
+            col = (
+                r1["summary"][f].get("from", [None])[0]
+                if isinstance(r1["summary"].get(f), dict)
+                else "?"
+            )
             print(f"     • {f:<40} → '{col}'")
 
     recovered = [
-        f for f in all_fields
-        if not r1.get("summary", {}).get(f) and r2.get("summary", {}).get(f)
+        f for f in all_fields if not r1.get("summary", {}).get(f) and r2.get("summary", {}).get(f)
     ]
     if recovered:
-        print(f"\n  ✚  Fields recovered by v2 (missed by v1, found by v2):")
+        print("\n  ✚  Fields recovered by v2 (missed by v1, found by v2):")
         for f in recovered:
-            col = r2["summary"][f].get("from", [None])[0] if isinstance(r2["summary"].get(f), dict) else "?"
+            col = (
+                r2["summary"][f].get("from", [None])[0]
+                if isinstance(r2["summary"].get(f), dict)
+                else "?"
+            )
             print(f"     • {f:<40} → '{col}'")
 
 

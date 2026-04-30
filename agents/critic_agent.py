@@ -44,7 +44,8 @@ def validate_all_mappings(
             # Layer A: column doesn't exist — auto-reject immediately
             LOGGER.warning(
                 "CriticAgent auto-reject: field '%s' references non-existent column '%s'",
-                field, proposed_col,
+                field,
+                proposed_col,
             )
             auto_rejected[field] = f"Column '{proposed_col}' does not exist in CSV headers"
         else:
@@ -62,10 +63,10 @@ def validate_all_mappings(
             desc = field_descriptions.get(field, field)
             review_items.append(
                 f'Field: "{field}"\n'
-                f'Description: {desc}\n'
+                f"Description: {desc}\n"
                 f'Proposed column: "{data["proposed_column"]}"\n'
-                f'Sample values: {json.dumps(data["sample_values"])}\n'
-                f'Mapper reasoning: {data["mapper_reasoning"]}'
+                f"Sample values: {json.dumps(data['sample_values'])}\n"
+                f"Mapper reasoning: {data['mapper_reasoning']}"
             )
 
         review_block = "---".join(f"\n{item}\n" for item in review_items)
@@ -114,12 +115,18 @@ OUTPUT — strict JSON only, no markdown:
         mapper_result = mapper_output.get(field)
         proposed_col = (
             mapper_result.get("from", [None])[0]
-            if mapper_result and isinstance(mapper_result.get("from"), list) and mapper_result["from"]
+            if mapper_result
+            and isinstance(mapper_result.get("from"), list)
+            and mapper_result["from"]
             else None
         )
 
         if field in auto_rejected:
-            validated[field] = {"verdict": "REJECTED", "reason": auto_rejected[field], "mapping": None}
+            validated[field] = {
+                "verdict": "REJECTED",
+                "reason": auto_rejected[field],
+                "mapping": None,
+            }
 
         elif field in llm_verdicts:
             verdict = llm_verdicts[field].get("verdict", "REJECTED")
@@ -131,7 +138,11 @@ OUTPUT — strict JSON only, no markdown:
 
         else:
             # No mapping was proposed for this field
-            validated[field] = {"verdict": "REJECTED", "reason": "No mapping proposed", "mapping": None}
+            validated[field] = {
+                "verdict": "REJECTED",
+                "reason": "No mapping proposed",
+                "mapping": None,
+            }
 
     approved = sum(1 for v in validated.values() if v["verdict"] == "APPROVED")
     LOGGER.info("CriticAgent: APPROVED %d / %d fields", approved, len(validated))

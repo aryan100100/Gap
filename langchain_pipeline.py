@@ -1,6 +1,6 @@
 import logging
 
-from agents import csv_agent, mapper_agent, critic_agent, scorer_agent
+from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
 
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)

@@ -2,10 +2,12 @@
 Subprocess runner — invoked by compare.py to isolate v1 and v2 in separate processes.
 Usage: python runner.py <v1|v2> <csv_path>
 """
-import sys
-import os
+
 import json
+import os
+import sys
 import warnings
+
 warnings.filterwarnings("ignore")
 
 version = sys.argv[1]

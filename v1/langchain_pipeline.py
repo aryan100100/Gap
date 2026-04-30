@@ -1,10 +1,11 @@
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))  # parent dir for models.py
 
-import boto3
 import logging
 
+import boto3
 from langchain_community.chat_models import BedrockChat
 from langchain_core.messages import HumanMessage
 from langchain_core.output_parsers import PydanticOutputParser
@@ -14,6 +15,7 @@ from models import UAEStandardTaxInvoiceModel
 
 LOGGER = logging.getLogger()
 LOGGER.setLevel(logging.DEBUG)
+
 
 def analyze_csv_content(file_content: str) -> str:
     LOGGER.info("Started analysing the csv content")
@@ -115,20 +117,18 @@ def analyze_csv_content(file_content: str) -> str:
     """
 
     prompt_template = PromptTemplate(
-        template=prompt,
-        input_variables=["input_csv_data", "target_pydantic_model"]
+        template=prompt, input_variables=["input_csv_data", "target_pydantic_model"]
     )
 
     formatted_prompt = prompt_template.format(
-        input_csv_data=file_content,
-        target_pydantic_model=parser.get_format_instructions()
+        input_csv_data=file_content, target_pydantic_model=parser.get_format_instructions()
     )
 
     llm = BedrockChat(
         model_id="anthropic.claude-3-haiku-20240307-v1:0",
         region_name="us-east-1",
         client=boto3.client("bedrock-runtime", region_name="us-east-1"),
-        model_kwargs={"temperature": 0.3, "max_tokens": 3000}
+        model_kwargs={"temperature": 0.3, "max_tokens": 3000},
     )
 
     response = llm.invoke([HumanMessage(content=formatted_prompt)])

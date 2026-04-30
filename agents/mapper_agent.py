@@ -3,8 +3,8 @@ import logging
 
 from langchain_core.messages import HumanMessage
 
-from agents.model_utils import get_field_descriptions, get_llm, sanitize_json
 from agents.csv_agent import format_samples_for_prompt
+from agents.model_utils import get_field_descriptions, get_llm, sanitize_json
 
 LOGGER = logging.getLogger(__name__)
 

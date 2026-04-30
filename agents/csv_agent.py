@@ -10,7 +10,7 @@ def extract_headers(file_content: str) -> list[str]:
       - CSVs with a leading blank line: headers on line 1
     Uses csv.reader to correctly handle quoted commas (e.g. "Smith, John").
     """
-    non_empty_lines = [l for l in file_content.splitlines() if l.strip()]
+    non_empty_lines = [line for line in file_content.splitlines() if line.strip()]
     if not non_empty_lines:
         raise ValueError("CSV content is empty")
     reader = csv.reader(io.StringIO(non_empty_lines[0]))
@@ -26,7 +26,7 @@ def get_column_samples(file_content: str, n: int = 5) -> dict[str, list[str]]:
     Skips leading blank lines before passing to DictReader so headers are
     always on the first row the reader sees.
     """
-    stripped = "\n".join(l for l in file_content.splitlines() if l.strip())
+    stripped = "\n".join(line for line in file_content.splitlines() if line.strip())
     reader = csv.DictReader(io.StringIO(stripped))
     samples: dict[str, list[str]] = {}
     for i, row in enumerate(reader):
