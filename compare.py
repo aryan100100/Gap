@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -33,8 +34,9 @@ TEST_CSVS = {
 
 
 def run_version(version: str, csv_path: str) -> dict:
-    """Run a version in a subprocess and return parsed results."""
+    """Run a version in a subprocess and return parsed results including latency."""
     try:
+        t0 = time.perf_counter()
         proc = subprocess.run(
             [sys.executable, RUNNER, version, csv_path],
             capture_output=True,
@@ -42,9 +44,11 @@ def run_version(version: str, csv_path: str) -> dict:
             env=os.environ.copy(),
             cwd=ROOT,
         )
+        elapsed = time.perf_counter() - t0
+
         if proc.returncode != 0 or not proc.stdout.strip():
             err = proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "no output"
-            return {"error": err, "summary": {}, "readiness_score": 0}
+            return {"error": err, "summary": {}, "readiness_score": 0, "latency": elapsed}
 
         data = json.loads(proc.stdout.strip())
         summary = data.get("summary", {})
@@ -54,9 +58,10 @@ def run_version(version: str, csv_path: str) -> dict:
             "mapped": mapped,
             "summary": summary,
             "error": data.get("error"),
+            "latency": elapsed,
         }
     except Exception as e:
-        return {"error": str(e), "score": 0, "mapped": {}, "summary": {}}
+        return {"error": str(e), "score": 0, "mapped": {}, "summary": {}, "latency": 0.0}
 
 
 def print_comparison(csv_label: str, r1: dict, r2: dict):
@@ -73,9 +78,16 @@ def print_comparison(csv_label: str, r1: dict, r2: dict):
     if r2.get("error"):
         print(f"  v2 ERROR: {r2['error']}")
 
+    l1 = r1.get("latency", 0.0)
+    l2 = r2.get("latency", 0.0)
+    faster = "v1" if l1 < l2 else "v2"
+    speedup = max(l1, l2) / min(l1, l2) if min(l1, l2) > 0 else float("inf")
+
     print(f"\n  {'':35}  {'v1 (prototype)':>16}  {'v2 (multi-agent)':>16}")
     print(f"  {'Readiness Score':35}  {r1['score']:>15.2f}%  {r2['score']:>15.2f}%")
     print(f"  {'Fields Mapped':35}  {len(r1['mapped']):>16}  {len(r2['mapped']):>16}")
+    print(f"  {'Latency':35}  {l1:>14.2f}s  {l2:>14.2f}s")
+    print(f"  {'Speed':35}  {faster} is {speedup:.1f}x faster")
 
     print(f"\n  {'Field':<38} {'v1':^14} {'v2':^14} {'Note'}")
     print(f"  {'-' * 38} {'-' * 14} {'-' * 14} {'-' * 24}")
@@ -134,6 +146,8 @@ def main():
 
     csvs = {"Custom CSV": args.csv} if args.csv else TEST_CSVS
 
+    timing_rows = []
+
     for label, csv_path in csvs.items():
         csv_path = os.path.abspath(csv_path)
         if not os.path.exists(csv_path):
@@ -147,6 +161,28 @@ def main():
         r2 = run_version("v2", csv_path)
 
         print_comparison(label, r1, r2)
+        timing_rows.append((label, r1.get("latency", 0.0), r2.get("latency", 0.0)))
+
+    if len(timing_rows) > 1:
+        print(f"\n{'=' * 80}")
+        print("  LATENCY SUMMARY")
+        print(f"{'=' * 80}")
+        print(f"  {'CSV':<30}  {'v1 (s)':>10}  {'v2 (s)':>10}  {'faster':>10}  {'speedup':>8}")
+        print(f"  {'-' * 30}  {'-' * 10}  {'-' * 10}  {'-' * 10}  {'-' * 8}")
+        total_v1 = total_v2 = 0.0
+        for label, l1, l2 in timing_rows:
+            faster = "v1" if l1 < l2 else "v2"
+            speedup = max(l1, l2) / min(l1, l2) if min(l1, l2) > 0 else float("inf")
+            print(f"  {label:<30}  {l1:>10.2f}  {l2:>10.2f}  {faster:>10}  {speedup:>7.1f}x")
+            total_v1 += l1
+            total_v2 += l2
+        print(f"  {'-' * 30}  {'-' * 10}  {'-' * 10}  {'-' * 10}  {'-' * 8}")
+        avg_v1 = total_v1 / len(timing_rows)
+        avg_v2 = total_v2 / len(timing_rows)
+        overall_faster = "v1" if avg_v1 < avg_v2 else "v2"
+        overall_speedup = max(avg_v1, avg_v2) / min(avg_v1, avg_v2) if min(avg_v1, avg_v2) > 0 else float("inf")
+        print(f"  {'AVERAGE':<30}  {avg_v1:>10.2f}  {avg_v2:>10.2f}  {overall_faster:>10}  {overall_speedup:>7.1f}x")
+        print(f"  {'TOTAL':<30}  {total_v1:>10.2f}  {total_v2:>10.2f}")
 
     print(f"\n{'=' * 80}\n")
 

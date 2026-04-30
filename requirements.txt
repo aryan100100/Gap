@@ -1,3 +1,7 @@
 langchain
 langchain-community
+langchain-aws
 boto3
+fastapi
+uvicorn[standard]
+pydantic
