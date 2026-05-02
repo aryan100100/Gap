@@ -79,7 +79,7 @@ CRITICAL CONTEXT:
 
 DOMAIN RULES — apply these before evaluating any mapping:
 - buyer_address_line_1 / buyer_city / buyer_country_* fields must map to BILLING address columns, not delivery/shipping/dispatch columns. If the proposed column contains "delivery", "ship", "dispatch", or "consign" in its name → REJECT even if the values look correct.
-- seller_electronic_address / buyer_electronic_address must be a Peppol Participant ID (format: scheme:identifier, e.g. "9915:ae.taxreg.123"). An email address is never a valid electronic address → REJECT.
+- seller_electronic_address / buyer_electronic_address must be a Peppol Participant ID (format: scheme:identifier, e.g. "9915:ae.taxreg.123"). APPROVE if the sample values are Peppol IDs — the column name does not matter. REJECT only if the sample values are actual email addresses (user@domain.com format).
 - payment_means_type_code must be a UNCL 4461 numeric code ("31", "42", "48", "97") or "ZZZ". Plain-text payment descriptions ("Wire Transfer", "Credit Card", "Due on Receipt") are not valid → REJECT.
 - invoice_number must be an invoice identifier (e.g. "INV-001", "2025-00123"). Internal database IDs, UUIDs, or document reference codes are not invoice numbers → REJECT.
 - tax_category_code / invoiced_item_tax_category_code must be a tax category code ("S", "Z", "E", "O"). TRN numbers, VAT registration numbers, or tax description strings are not valid → REJECT.
@@ -102,7 +102,7 @@ OUTPUT — strict JSON only, no markdown:
   ...one entry per field listed above...
 }}"""
 
-        llm = get_llm(max_tokens=2048)
+        llm = get_llm()  # No token limit - uses model's full capacity
         LOGGER.info("CriticAgent: LLM reviewing %d proposed mappings", len(needs_review))
         response = llm.invoke([HumanMessage(content=prompt)])
         raw = sanitize_json(response.content)

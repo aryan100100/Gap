@@ -22,7 +22,68 @@ from pydantic import BaseModel
 
 from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
 
-logging.basicConfig(level=logging.INFO, format="%(name)s — %(message)s")
+
+class _ColoredFormatter(logging.Formatter):
+    _RESET = "\033[0m"
+    _BOLD = "\033[1m"
+    _DIM = "\033[2m"
+
+    # Per-agent colors
+    _AGENT = {
+        "agents.csv_agent":    "\033[36m",   # cyan
+        "agents.mapper_agent": "\033[34m",   # blue
+        "agents.critic_agent": "\033[35m",   # magenta
+        "agents.scorer_agent": "\033[32m",   # green
+        "__main__":            "\033[37m",   # white
+        "server":              "\033[37m",   # white
+    }
+    # Per-level overrides (take precedence over agent color)
+    _LEVEL = {
+        logging.WARNING:  "\033[33m",        # yellow
+        logging.ERROR:    "\033[31m",        # red
+        logging.CRITICAL: "\033[31;1m",      # bold red
+    }
+    _INFRA = _DIM  # botocore / langchain noise
+
+    def format(self, record: logging.LogRecord) -> str:
+        color = (
+            self._LEVEL.get(record.levelno)
+            or self._AGENT.get(record.name)
+            or self._INFRA
+        )
+        # Short label: strip "agents." prefix for readability
+        label = record.name.replace("agents.", "")
+        level = record.levelname[0]  # I / W / E / C
+        msg = record.getMessage()
+        return f"{color}[{level}] {label} — {msg}{self._RESET}"
+
+
+def _configure_loggers() -> None:
+    handler = logging.StreamHandler()
+    handler.setFormatter(_ColoredFormatter())
+
+    # Agent loggers — colored, isolated from uvicorn's root logger
+    agent_names = [
+        "agents.csv_agent",
+        "agents.mapper_agent",
+        "agents.critic_agent",
+        "agents.scorer_agent",
+    ]
+    for name in agent_names:
+        lg = logging.getLogger(name)
+        lg.handlers = [handler]
+        lg.propagate = False
+        lg.setLevel(logging.DEBUG)
+
+    # Infrastructure loggers — dim, also isolated
+    for name in ["langchain_aws", "botocore", "langchain_core"]:
+        lg = logging.getLogger(name)
+        lg.handlers = [handler]
+        lg.propagate = False
+        lg.setLevel(logging.INFO)
+
+
+_configure_loggers()
 
 app = FastAPI(title="Gap Analyzer")
 

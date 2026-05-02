@@ -59,6 +59,7 @@ export AWS_PROFILE=tca-dev
 AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
 ```
 
+
 **Environment variables:**
 | Variable | Default | Description |
 |---|---|---|
