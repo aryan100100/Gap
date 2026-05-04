@@ -5,3 +5,7 @@ boto3
 fastapi
 uvicorn[standard]
 pydantic
+pandas
+openpyxl
+xlrd
+python-multipart

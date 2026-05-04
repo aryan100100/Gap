@@ -11,11 +11,13 @@ Endpoints:
 """
 
 import asyncio
+import io
 import json
 import logging
 import os
 
-from fastapi import FastAPI, HTTPException
+import pandas as pd
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -146,6 +148,29 @@ async def analyze(req: AnalyzeRequest):
 async def analyze_stream(req: AnalyzeRequest):
     return StreamingResponse(
         run_pipeline_stream(req.file_content),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.post("/analyze/upload/stream")
+async def analyze_upload_stream(file: UploadFile = File(...)):
+    contents = await file.read()
+    filename = file.filename or ""
+
+    if filename.endswith(".csv"):
+        file_content = contents.decode("utf-8")
+    elif filename.endswith((".xlsx", ".xls", ".ods")):
+        df = pd.read_excel(io.BytesIO(contents), sheet_name=0)
+        file_content = df.to_csv(index=False)
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type '{filename}'. Accepted: .csv, .xlsx, .xls, .ods",
+        )
+
+    return StreamingResponse(
+        run_pipeline_stream(file_content),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
