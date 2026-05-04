@@ -14,3 +14,6 @@ CLAUDE.md
 pr.md
 venv
 /docs
+※ recap: Rewriting the gap analyzer to use 51 MoF-mandated UAE invoice fields.
+  models.py is done; next step is committing all other changed files by staging them
+  individually with git add, skipping models.py. (disable recaps in /config)z
