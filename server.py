@@ -17,12 +17,13 @@ import logging
 import os
 
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
+from auth import check_password, create_token, verify_token
 
 
 class _ColoredFormatter(logging.Formatter):
@@ -99,9 +100,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Endpoints that don't require a JWT token
+_PUBLIC_PATHS = {"/token", "/docs", "/openapi.json", "/redoc"}
+
+
+@app.middleware("http")
+async def jwt_auth_middleware(request: Request, call_next):
+    if request.url.path in _PUBLIC_PATHS:
+        return await call_next(request)
+    try:
+        verify_token(request.headers.get("Authorization"))
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
+    return await call_next(request)
+
+
+class TokenRequest(BaseModel):
+    password: str
+
 
 class AnalyzeRequest(BaseModel):
     file_content: str
+
+
+@app.post("/token", summary="Get a JWT token — valid for 24 hours")
+async def get_token(req: TokenRequest):
+    if not check_password(req.password):
+        raise HTTPException(status_code=401, detail="Wrong password")
+    token = create_token()
+    return {"token": token, "expires_in": "24h"}
 
 
 def sse(event: str, data: dict) -> str:
