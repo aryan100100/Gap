@@ -101,7 +101,7 @@ app.add_middleware(
 )
 
 # Endpoints that don't require a JWT token
-_PUBLIC_PATHS = {"/token", "/docs", "/openapi.json", "/redoc"}
+_PUBLIC_PATHS = {"/health", "/token", "/docs", "/openapi.json", "/redoc"}
 
 
 @app.middleware("http")
