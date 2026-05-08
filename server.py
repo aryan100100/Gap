@@ -123,6 +123,11 @@ class AnalyzeRequest(BaseModel):
     file_content: str
 
 
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 @app.post("/token", summary="Get a JWT token — valid for 24 hours")
 async def get_token(req: TokenRequest):
     if not check_password(req.password):
