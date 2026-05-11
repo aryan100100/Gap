@@ -106,7 +106,7 @@ _PUBLIC_PATHS = {"/health", "/token", "/docs", "/openapi.json", "/redoc"}
 
 @app.middleware("http")
 async def jwt_auth_middleware(request: Request, call_next):
-    if request.url.path in _PUBLIC_PATHS:
+    if request.url.path in _PUBLIC_PATHS or request.method == "OPTIONS":
         return await call_next(request)
     try:
         verify_token(request.headers.get("Authorization"))
