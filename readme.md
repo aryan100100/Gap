@@ -56,7 +56,7 @@ export AWS_PROFILE=tca-dev
 ### Local FastAPI server (recommended)
 
 ```bash
-AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
+JWT_SECRET=local-dev-secret API_PASSWORD=localpass AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
 ```
 
 
@@ -74,12 +74,31 @@ ALLOWED_ORIGINS="https://app.taxcomplianceagent.com" uvicorn server:app --port 8
 
 ### API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/analyze` | Standard JSON response |
-| `POST` | `/analyze/stream` | SSE streaming with progress events |
+**Dev (deployed):** `http://tca-ai-alb-dev-us-east-1-1528402761.us-east-1.elb.amazonaws.com`
+**Local:** `http://localhost:8000`
 
-**Request body:**
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | None | Health check — returns `{"status": "ok"}` |
+| `POST` | `/token` | None | Exchange password for JWT token (valid 24h) |
+| `POST` | `/analyze` | Bearer | Analyze CSV — synchronous JSON response |
+| `POST` | `/analyze/stream` | Bearer | Analyze CSV — SSE streaming with progress |
+| `POST` | `/analyze/upload/stream` | Bearer | Upload file directly (CSV/XLSX/XLS/ODS) — SSE stream |
+
+**Get a token:**
+```json
+POST /token
+{ "password": "tca-ai-2026" }
+
+→ { "token": "eyJ...", "expires_in": "24h" }
+```
+
+All protected endpoints require:
+```
+Authorization: Bearer <token>
+```
+
+**`/analyze` and `/analyze/stream` request body:**
 ```json
 { "file_content": "<raw CSV string>" }
 ```
@@ -109,6 +128,15 @@ data: {"stage": 3, "message": "Validating mappings (LLM critic)..."}
 
 event: result
 data: {"summary": {...}, "readiness_score": 74.19}
+```
+
+**Checking logs (deployed service):**
+```bash
+# Login first if SSO session expired
+aws sso login --profile tca-dev
+
+# Stream live container logs
+aws logs tail /aws/ecs/gap-analyzer-dev-us-east-1 --follow --profile tca-dev --region us-east-1
 ```
 
 ### CLI testing
