@@ -16,19 +16,28 @@ def _build_fields_section(field_descriptions: dict[str, str]) -> str:
     return "\n\n".join(lines)
 
 
-def map_all_fields(headers: list[str], column_samples: dict[str, list[str]]) -> dict:
+def map_all_fields(
+    headers: list[str],
+    column_samples: dict[str, list[str]],
+    model_class=None,
+    use_case: str = "UC1",
+) -> dict:
     """
     Stage 2 — FieldMapperAgent.
     Proposes a CSV column mapping for each invoice field using Chain-of-Thought reasoning.
     Returns {field_name: {"reasoning": str, "from": [col] | null, "confidence": float}}.
     """
-    field_descriptions = get_field_descriptions()
+    field_descriptions = get_field_descriptions(model_class)
     fields_section = _build_fields_section(field_descriptions)
     samples_section = format_samples_for_prompt(column_samples)
 
+    from models import USE_CASE_NAMES
+    uc_name = USE_CASE_NAMES.get(use_case.upper(), use_case)
+    uc_context = f"USE CASE: {use_case} — {uc_name}\nMap ONLY the {len(field_descriptions)} mandatory fields for this use case.\n\n"
+
     prompt = f"""You are a strict UAE PINT eInvoicing field mapper. Map CSV columns to invoice fields.
 
-AVAILABLE CSV COLUMNS — the ONLY valid column names you may reference:
+{uc_context}AVAILABLE CSV COLUMNS — the ONLY valid column names you may reference:
 {json.dumps(headers, indent=2)}
 
 SAMPLE VALUES PER COLUMN:

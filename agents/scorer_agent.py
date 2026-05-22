@@ -1,8 +1,3 @@
-from models import UAEStandardTaxInvoiceModel
-
-TOTAL_FIELDS = len(UAEStandardTaxInvoiceModel.model_fields)  # 38 fields (updated from 31), derived dynamically
-
-
 def calculate_score(validated: dict) -> tuple[dict, float]:
     """
     Stage 4 — ScorerAgent.
@@ -12,6 +7,7 @@ def calculate_score(validated: dict) -> tuple[dict, float]:
     """
     summary: dict = {}
     approved = 0
+    total_fields = len(validated)
 
     for field, result in validated.items():
         reason = result.get("reason", "")
@@ -21,5 +17,5 @@ def calculate_score(validated: dict) -> tuple[dict, float]:
         else:
             summary[field] = {"verdict": "REJECTED", "reason": reason}
 
-    readiness_score = round((approved / TOTAL_FIELDS) * 100, 2)
+    readiness_score = round((approved / total_fields) * 100, 2) if total_fields else 0.0
     return summary, readiness_score

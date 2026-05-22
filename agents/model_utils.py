@@ -1,7 +1,6 @@
 import boto3
 from langchain_aws import ChatBedrock
-
-from models import UAEStandardTaxInvoiceModel
+from pydantic import BaseModel
 
 _bedrock_client = None
 
@@ -13,10 +12,13 @@ def _get_bedrock_client():
     return _bedrock_client
 
 
-def get_field_descriptions() -> dict[str, str]:
+def get_field_descriptions(model_class: type[BaseModel] | None = None) -> dict[str, str]:
+    if model_class is None:
+        from models import UC1StandardTaxInvoice
+        model_class = UC1StandardTaxInvoice
     return {
         name: (info.description or name)
-        for name, info in UAEStandardTaxInvoiceModel.model_fields.items()
+        for name, info in model_class.model_fields.items()
     }
 
 
