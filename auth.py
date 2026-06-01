@@ -47,7 +47,7 @@ def _get_secret() -> dict:
         raise RuntimeError("Neither JWT_SECRET nor JWT_SECRET_NAME env var is set")
 
     LOGGER.info("Auth: fetching secret '%s' from Secrets Manager", secret_name)
-    client = boto3.client("secretsmanager", region_name=os.getenv("AWS_REGION", "us-east-1"))
+    client = boto3.client("secretsmanager", region_name=os.getenv("AWS_REGION", "ap-south-1"))
     response = client.get_secret_value(SecretId=secret_name)
     _cached_secret = json.loads(response["SecretString"])
     return _cached_secret

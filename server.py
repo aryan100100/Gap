@@ -111,20 +111,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Endpoints that don't require a JWT token
-_PUBLIC_PATHS = {"/health", "/token", "/docs", "/openapi.json", "/redoc"}
-
-
 @app.middleware("http")
 async def jwt_auth_middleware(request: Request, call_next):
-    if request.url.path in _PUBLIC_PATHS or request.method == "OPTIONS":
+    # CORS preflight requests should always pass through
+    if request.method == "OPTIONS":
         return await call_next(request)
+
     try:
-        # Decode the JWT and store the payload on request.state
-        # so that downstream dependencies (RequirePermission) can access it.
-        request.state.token_data = verify_token(request.headers.get("Authorization"))
+        # Attempt to decode the JWT and store payload on request.state
+        # Downstream dependencies (RequirePermission) will decide if this is required
+        auth_header = request.headers.get("Authorization")
+        if auth_header:
+            request.state.token_data = verify_token(auth_header)
+            request.state.auth_error = None
+        else:
+            request.state.token_data = None
+            request.state.auth_error = HTTPException(
+                status_code=401, detail="Missing or malformed Authorization header"
+            )
     except HTTPException as e:
-        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
+        # If the token is invalid/expired, store the error silently.
+        # The route dependency will raise it if the route is protected.
+        request.state.token_data = None
+        request.state.auth_error = e
+
     return await call_next(request)
 
 

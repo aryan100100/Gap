@@ -39,7 +39,7 @@ unzip /tmp/awscliv2.zip -d /tmp && sudo /tmp/aws/install
 aws configure sso
 # SSO start URL: https://taxcomplianceagent.awsapps.com/start
 # SSO region:    ap-south-1
-# Default region: us-east-1
+# Default region: ap-south-1
 # Profile name:  tca-dev
 
 # Daily login (tokens expire every ~8 hours)
@@ -63,10 +63,12 @@ JWT_SECRET=local-dev-secret AWS_PROFILE=tca-dev uvicorn server:app --reload --po
 | Variable | Default | Description |
 |---|---|---|
 | `AWS_PROFILE` | — | AWS SSO profile name |
-| `AWS_DEFAULT_REGION` | `us-east-1` | AWS region (Bedrock) |
+| `AWS_DEFAULT_REGION` | `ap-south-1` | AWS region for ECS, DynamoDB, Secrets Manager |
 | `ALLOWED_ORIGINS` | `*` | Comma-separated allowed CORS origins |
 | `DYNAMODB_TABLE_NAME` | `gap-analyzer-users` | DynamoDB table for user auth |
 | `DYNAMODB_REGION` | `ap-south-1` | AWS region for DynamoDB |
+
+> **Note:** Bedrock (Claude Haiku 4.5) is hardcoded to `us-east-1` in `agents/model_utils.py` since the model is only available in that region. All other AWS resources run in `ap-south-1`.
 
 **Production example:**
 ```bash
@@ -75,7 +77,7 @@ ALLOWED_ORIGINS="https://app.taxcomplianceagent.com" uvicorn server:app --port 8
 
 ### API Endpoints
 
-**Dev (deployed):** `http://tca-ai-alb-dev-us-east-1-1528402761.us-east-1.elb.amazonaws.com`
+**Dev (deployed):** `http://tca-ai-alb-dev-ap-south-1-<id>.ap-south-1.elb.amazonaws.com`
 **Local:** `http://localhost:8000`
 
 ### Creating Users in DynamoDB
@@ -151,7 +153,7 @@ data: {"summary": {...}, "readiness_score": 74.19}
 aws sso login --profile tca-dev
 
 # Stream live container logs
-aws logs tail /aws/ecs/gap-analyzer-dev-us-east-1 --follow --profile tca-dev --region us-east-1
+aws logs tail /aws/ecs/gap-analyzer-dev-ap-south-1 --follow --profile tca-dev --region ap-south-1
 ```
 
 ### CLI testing

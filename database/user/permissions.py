@@ -26,11 +26,17 @@ def _get_token_data(request: Request) -> dict:
     Extract the decoded JWT payload stored by jwt_auth_middleware.
     This dependency bridges the middleware and route-level permission checks.
     """
+    # 1. If the middleware caught an authentication error (invalid/missing token), raise it now
+    auth_error = getattr(request.state, "auth_error", None)
+    if auth_error:
+        raise auth_error
+
+    # 2. Extract token payload (should be present if there was no auth error)
     token_data = getattr(request.state, "token_data", None)
     if token_data is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required",
+            detail="Authentication credentials were not provided",
         )
     return token_data
 
