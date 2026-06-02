@@ -12,6 +12,7 @@ def validate_all_mappings(
     mapper_output: dict,
     headers: list[str],
     column_samples: dict[str, list[str]],
+    model_class=None,
 ) -> dict:
     """
     Stage 3 — CriticAgent.
@@ -25,7 +26,7 @@ def validate_all_mappings(
 
     Returns {field_name: {"verdict": "APPROVED"|"REJECTED", "reason": str, "mapping": dict|null}}.
     """
-    field_descriptions = get_field_descriptions()
+    field_descriptions = get_field_descriptions(model_class)
     auto_rejected: dict[str, str] = {}
     needs_review: dict[str, dict] = {}
 

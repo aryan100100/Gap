@@ -27,8 +27,10 @@ def lambda_handler(event, context):
     if not file_content or not file_content.strip():
         return _error(400, "CSV file not provided")
 
+    use_case = event.get("use_case", "UC1") or "UC1"
+
     try:
-        summary, readiness_score = analyze_csv_content(file_content)
+        summary, readiness_score = analyze_csv_content(file_content, use_case=use_case)
     except Exception as e:
         LOGGER.error("Pipeline failed: %s", e, exc_info=True)
         return _error(500, f"Analysis failed: {str(e)}")

@@ -145,6 +145,7 @@ class TokenRequest(BaseModel):
 
 class AnalyzeRequest(BaseModel):
     file_content: str
+    use_case: str = "UC1"
 
 
 @app.get("/health")
@@ -165,20 +166,27 @@ def sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
-async def run_pipeline_stream(file_content: str):
+async def run_pipeline_stream(file_content: str, use_case: str = "UC1"):
     try:
+        from models import get_model_for_use_case
+        model_class = get_model_for_use_case(use_case)
+
         yield sse("progress", {"stage": 1, "message": "Parsing CSV columns..."})
         headers = await asyncio.to_thread(csv_agent.extract_headers, file_content)
         column_samples = await asyncio.to_thread(csv_agent.get_column_samples, file_content)
         yield sse("progress", {"stage": 1, "message": f"Found {len(headers)} columns", "columns": headers})
 
         yield sse("progress", {"stage": 2, "message": "Mapping fields (LLM)..."})
-        raw_mappings = await asyncio.to_thread(mapper_agent.map_all_fields, headers, column_samples)
+        raw_mappings = await asyncio.to_thread(
+            mapper_agent.map_all_fields, headers, column_samples, model_class, use_case
+        )
         proposed = sum(1 for v in raw_mappings.values() if v and v.get("from"))
         yield sse("progress", {"stage": 2, "message": f"Proposed {proposed} mappings"})
 
         yield sse("progress", {"stage": 3, "message": "Validating mappings (LLM critic)..."})
-        validated = await asyncio.to_thread(critic_agent.validate_all_mappings, raw_mappings, headers, column_samples)
+        validated = await asyncio.to_thread(
+            critic_agent.validate_all_mappings, raw_mappings, headers, column_samples, model_class
+        )
         approved = sum(1 for v in validated.values() if v["verdict"] == "APPROVED")
         yield sse("progress", {"stage": 3, "message": f"Approved {approved} mappings"})
 
@@ -194,7 +202,9 @@ async def run_pipeline_stream(file_content: str):
 @app.post("/analyze")
 async def analyze(req: AnalyzeRequest, _: dict = Depends(RequirePermission("analysis:run"))):
     from handler import lambda_handler
-    result = await asyncio.to_thread(lambda_handler, {"file_content": req.file_content}, None)
+    result = await asyncio.to_thread(
+        lambda_handler, {"file_content": req.file_content, "use_case": req.use_case}, None
+    )
     status_code = result.get("statusCode", 200)
     if status_code != 200:
         raise HTTPException(status_code=status_code, detail=result["body"])
@@ -204,14 +214,14 @@ async def analyze(req: AnalyzeRequest, _: dict = Depends(RequirePermission("anal
 @app.post("/analyze/stream")
 async def analyze_stream(req: AnalyzeRequest, _: dict = Depends(RequirePermission("analysis:run"))):
     return StreamingResponse(
-        run_pipeline_stream(req.file_content),
+        run_pipeline_stream(req.file_content, req.use_case),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
 @app.post("/analyze/upload/stream")
-async def analyze_upload_stream(file: UploadFile = File(...), _: dict = Depends(RequirePermission("analysis:run"))):
+async def analyze_upload_stream(file: UploadFile = File(...), use_case: str = "UC1", _: dict = Depends(RequirePermission("analysis:run"))):
     contents = await file.read()
     filename = file.filename or ""
 
@@ -227,7 +237,7 @@ async def analyze_upload_stream(file: UploadFile = File(...), _: dict = Depends(
         )
 
     return StreamingResponse(
-        run_pipeline_stream(file_content),
+        run_pipeline_stream(file_content, use_case),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

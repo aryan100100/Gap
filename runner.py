@@ -12,6 +12,7 @@ warnings.filterwarnings("ignore")
 
 version = sys.argv[1]
 csv_path = sys.argv[2]
+use_case = sys.argv[3] if len(sys.argv) > 3 else "UC1"
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -26,7 +27,7 @@ from handler import lambda_handler  # noqa: E402
 with open(csv_path, encoding="utf-8") as f:
     content = f.read()
 
-result = lambda_handler({"file_content": content}, None)
+result = lambda_handler({"file_content": content, "use_case": use_case}, None)
 body = result.get("body", {})
 
 # Normalise: always output {summary, readiness_score} or {error}
