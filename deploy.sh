@@ -35,7 +35,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-AWS_REGION="us-east-1"
+AWS_REGION="ap-south-1"
 CDK_DIR="${CDK_DIR:-$(dirname "$0")/../../TcaAiPlatformCdk}"
 S3_IMAGE_KEY="ecs-artifacts/gap-analyzer-service/image.txt"
 

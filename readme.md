@@ -39,7 +39,7 @@ unzip /tmp/awscliv2.zip -d /tmp && sudo /tmp/aws/install
 aws configure sso
 # SSO start URL: https://taxcomplianceagent.awsapps.com/start
 # SSO region:    ap-south-1
-# Default region: us-east-1
+# Default region: ap-south-1
 # Profile name:  tca-dev
 
 # Daily login (tokens expire every ~8 hours)
@@ -56,16 +56,19 @@ export AWS_PROFILE=tca-dev
 ### Local FastAPI server (recommended)
 
 ```bash
-JWT_SECRET=local-dev-secret API_PASSWORD=localpass AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
+JWT_SECRET=local-dev-secret AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
 ```
 
 
-**Environment variables:**
 | Variable | Default | Description |
 |---|---|---|
 | `AWS_PROFILE` | — | AWS SSO profile name |
-| `AWS_DEFAULT_REGION` | `us-east-1` | AWS region (Bedrock) |
+| `AWS_DEFAULT_REGION` | `ap-south-1` | AWS region for ECS, DynamoDB, Secrets Manager |
 | `ALLOWED_ORIGINS` | `*` | Comma-separated allowed CORS origins |
+| `DYNAMODB_TABLE_NAME` | `gap-analyzer-users` | DynamoDB table for user auth |
+| `DYNAMODB_REGION` | `ap-south-1` | AWS region for DynamoDB |
+
+> **Note:** Bedrock (Claude Haiku 4.5) is hardcoded to `us-east-1` in `agents/model_utils.py` since the model is only available in that region. All other AWS resources run in `ap-south-1`.
 
 **Production example:**
 ```bash
@@ -74,21 +77,35 @@ ALLOWED_ORIGINS="https://app.taxcomplianceagent.com" uvicorn server:app --port 8
 
 ### API Endpoints
 
-**Dev (deployed):** `http://tca-ai-alb-dev-us-east-1-1528402761.us-east-1.elb.amazonaws.com`
+**Dev (deployed):** `http://tca-ai-alb-dev-ap-south-1-<id>.ap-south-1.elb.amazonaws.com`
 **Local:** `http://localhost:8000`
 
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/health` | None | Health check — returns `{"status": "ok"}` |
-| `POST` | `/token` | None | Exchange password for JWT token (valid 24h) |
-| `POST` | `/analyze` | Bearer | Analyze CSV — synchronous JSON response |
-| `POST` | `/analyze/stream` | Bearer | Analyze CSV — SSE streaming with progress |
-| `POST` | `/analyze/upload/stream` | Bearer | Upload file directly (CSV/XLSX/XLS/ODS) — SSE stream |
+### Creating Users in DynamoDB
+
+To seed a test user or register new users locally or in AWS environments, use the `create_user.py` script:
+
+```bash
+# Add a client user (default role)
+AWS_PROFILE=tca-dev python create_user.py dev@local.test devpass
+
+# Add an admin user
+AWS_PROFILE=tca-dev python create_user.py admin@local.test adminpass --role admin
+```
+
+Available roles: `client` (default), `admin`.
+
+| Method | Endpoint | Auth | Permission | Description |
+|---|---|---|---|---|
+| `GET` | `/health` | None | — | Health check — returns `{"status": "ok"}` |
+| `POST` | `/token` | None | — | Exchange email+password for JWT token (valid 24h) |
+| `POST` | `/analyze` | Bearer | `analysis:run` | Analyze CSV — synchronous JSON response |
+| `POST` | `/analyze/stream` | Bearer | `analysis:run` | Analyze CSV — SSE streaming with progress |
+| `POST` | `/analyze/upload/stream` | Bearer | `analysis:run` | Upload file directly (CSV/XLSX/XLS/ODS) — SSE stream |
 
 **Get a token:**
 ```json
 POST /token
-{ "password": "tca-ai-2026" }
+{ "email": "dev@local.test", "password": "devpass" }
 
 → { "token": "eyJ...", "expires_in": "24h" }
 ```
@@ -136,7 +153,7 @@ data: {"summary": {...}, "readiness_score": 74.19}
 aws sso login --profile tca-dev
 
 # Stream live container logs
-aws logs tail /aws/ecs/gap-analyzer-dev-us-east-1 --follow --profile tca-dev --region us-east-1
+aws logs tail /aws/ecs/gap-analyzer-dev-ap-south-1 --follow --profile tca-dev --region ap-south-1
 ```
 
 ### CLI testing
