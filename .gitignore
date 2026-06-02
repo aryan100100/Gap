@@ -1,3 +1,19 @@
 .venv
 lambda_build_final
 .DS_Store
+UAE-eInvoicing-Public-Consultation-document.pdf
+v1/__pycache__
+.claude
+puppeteer-config.json
+gap_analyzer_v2.pdf
+v1_vs_v2_review.pdf
+v1_vs_v2_review.md
+__pycache__
+agents/__pycache__
+CLAUDE.md
+pr.md
+venv
+/docs
+※ recap: Rewriting the gap analyzer to use 51 MoF-mandated UAE invoice fields.
+  models.py is done; next step is committing all other changed files by staging them
+  individually with git add, skipping models.py. (disable recaps in /config)z

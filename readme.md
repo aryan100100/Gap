@@ -1,3 +1,211 @@
+# Gap Analyzer
+
+AI-powered microservice that maps CSV columns to UAE PINT eInvoicing fields and produces a readiness score.
+
+---
+
+## Architecture
+
+**v2 multi-agent pipeline (4 stages):**
+1. **CSVParserAgent** (deterministic) — extract headers + sample values
+2. **FieldMapperAgent** (LLM + CoT) — propose column → field mappings
+3. **CriticAgent** (LLM + anti-false-positive bias) — validate every mapping
+4. **ScorerAgent** (deterministic) — count approved mappings → readiness score
+
+---
+
+## Setup
+
+```bash
+# Create and activate virtual environment
+python3.11 -m venv venv
+source venv/bin/activate          # Linux/Mac
+venv\Scripts\activate             # Windows
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Install AWS CLI (if not already installed)
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+unzip /tmp/awscliv2.zip -d /tmp && sudo /tmp/aws/install
+```
+
+---
+
+## AWS Authentication (SSO)
+
+```bash
+# One-time SSO setup
+aws configure sso
+# SSO start URL: https://taxcomplianceagent.awsapps.com/start
+# SSO region:    ap-south-1
+# Default region: ap-south-1
+# Profile name:  tca-dev
+
+# Daily login (tokens expire every ~8 hours)
+aws sso login --profile tca-dev
+
+# Set profile for current terminal session
+export AWS_PROFILE=tca-dev
+```
+
+---
+
+## Running
+
+### Local FastAPI server (recommended)
+
+```bash
+JWT_SECRET=local-dev-secret AWS_PROFILE=tca-dev uvicorn server:app --reload --port 8000
+```
+
+
+| Variable | Default | Description |
+|---|---|---|
+| `AWS_PROFILE` | — | AWS SSO profile name |
+| `AWS_DEFAULT_REGION` | `ap-south-1` | AWS region for ECS, DynamoDB, Secrets Manager |
+| `ALLOWED_ORIGINS` | `*` | Comma-separated allowed CORS origins |
+| `DYNAMODB_TABLE_NAME` | `gap-analyzer-users` | DynamoDB table for user auth |
+| `DYNAMODB_REGION` | `ap-south-1` | AWS region for DynamoDB |
+
+> **Note:** Bedrock (Claude Haiku 4.5) is hardcoded to `us-east-1` in `agents/model_utils.py` since the model is only available in that region. All other AWS resources run in `ap-south-1`.
+
+**Production example:**
+```bash
+ALLOWED_ORIGINS="https://app.taxcomplianceagent.com" uvicorn server:app --port 8000
+```
+
+### API Endpoints
+
+**Dev (deployed):** `http://tca-ai-alb-dev-ap-south-1-<id>.ap-south-1.elb.amazonaws.com`
+**Local:** `http://localhost:8000`
+
+### Creating Users in DynamoDB
+
+To seed a test user or register new users locally or in AWS environments, use the `create_user.py` script:
+
+```bash
+# Add a client user (default role)
+AWS_PROFILE=tca-dev python create_user.py dev@local.test devpass
+
+# Add an admin user
+AWS_PROFILE=tca-dev python create_user.py admin@local.test adminpass --role admin
+```
+
+Available roles: `client` (default), `admin`.
+
+| Method | Endpoint | Auth | Permission | Description |
+|---|---|---|---|---|
+| `GET` | `/health` | None | — | Health check — returns `{"status": "ok"}` |
+| `POST` | `/token` | None | — | Exchange email+password for JWT token (valid 24h) |
+| `POST` | `/analyze` | Bearer | `analysis:run` | Analyze CSV — synchronous JSON response |
+| `POST` | `/analyze/stream` | Bearer | `analysis:run` | Analyze CSV — SSE streaming with progress |
+| `POST` | `/analyze/upload/stream` | Bearer | `analysis:run` | Upload file directly (CSV/XLSX/XLS/ODS) — SSE stream |
+
+**Get a token:**
+```json
+POST /token
+{ "email": "dev@local.test", "password": "devpass" }
+
+→ { "token": "eyJ...", "expires_in": "24h" }
+```
+
+All protected endpoints require:
+```
+Authorization: Bearer <token>
+```
+
+**`/analyze` and `/analyze/stream` request body:**
+```json
+{ "file_content": "<raw CSV string>" }
+```
+
+**`/analyze` response:**
+```json
+{
+  "summary": {
+    "invoice_number": { "from": ["Invoice Number"] },
+    "buyer_name":     { "from": ["Customer Name"] },
+    "seller_name":    null
+  },
+  "readiness_score": 74.19
+}
+```
+
+**`/analyze/stream` SSE events:**
+```
+event: progress
+data: {"stage": 1, "message": "Parsing CSV columns..."}
+
+event: progress
+data: {"stage": 2, "message": "Mapping fields (LLM)..."}
+
+event: progress
+data: {"stage": 3, "message": "Validating mappings (LLM critic)..."}
+
+event: result
+data: {"summary": {...}, "readiness_score": 74.19}
+```
+
+**Checking logs (deployed service):**
+```bash
+# Login first if SSO session expired
+aws sso login --profile tca-dev
+
+# Stream live container logs
+aws logs tail /aws/ecs/gap-analyzer-dev-ap-south-1 --follow --profile tca-dev --region ap-south-1
+```
+
+### CLI testing
+
+```bash
+# Single CSV — v2 only (raw JSON)
+AWS_PROFILE=tca-dev python runner.py v2 /path/to/file.csv
+
+# Side-by-side v1 vs v2 comparison
+AWS_PROFILE=tca-dev python compare.py --csv /path/to/file.csv
+
+# Run all pre-configured test CSVs
+AWS_PROFILE=tca-dev python compare.py
+```
+
+### Verbose debug output (see LLM chain of thought)
+
+```bash
+AWS_PROFILE=tca-dev python -c "
+import logging
+logging.basicConfig(level=logging.DEBUG, format='%(name)s — %(message)s')
+from langchain_pipeline import analyze_csv_content
+with open('path/to/file.csv') as f: content = f.read()
+summary, score = analyze_csv_content(content)
+print(f'Score: {score}%')
+"
+```
+
+---
+
+## Postman Testing
+
+Pre-built request bodies for all test CSVs are in `data/postman_bodies.json`.
+
+1. Open `data/postman_bodies.json`
+2. Copy the `{ "file_content": "..." }` block for the CSV you want
+3. Paste into Postman → Body → raw → JSON
+4. `POST http://localhost:8000/analyze` or `/analyze/stream`
+
+---
+
+## Linting
+
+```bash
+pip install ruff
+ruff check .          # check for issues
+ruff check . --fix    # auto-fix
+ruff format .         # format code
+```
+
+---
+
 ## Fields Marked as not required for now.   
 
 ### Required when invoice are outside UAE, as this can be dirived as well. 

@@ -1,7 +1,7 @@
-import boto3
-import csv
-import io
 import json
+
+import boto3
+
 
 def read_csv_as_string(file_path: str) -> str:
     """
@@ -21,11 +21,11 @@ def read_csv_as_string(file_path: str) -> str:
 
         # Get object from S3
         response = s3.get_object(Bucket=bucket, Key=key)
-        content = response['Body'].read().decode('utf-8')
+        content = response["Body"].read().decode("utf-8")
 
     else:
         # Local file
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, encoding="utf-8") as f:
             content = f.read()
 
     return content
@@ -46,11 +46,11 @@ def read_json_as_string(file_path: str) -> str:
         s3 = boto3.client("s3")
         bucket, key = file_path.replace("s3://", "").split("/", 1)
         response = s3.get_object(Bucket=bucket, Key=key)
-        content_bytes = response['Body'].read()
+        content_bytes = response["Body"].read()
         json_obj = json.loads(content_bytes.decode("utf-8"))
     else:
         # Local file
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             json_obj = json.load(f)
 
     # Return as pretty-printed string
