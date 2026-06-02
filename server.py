@@ -1,5 +1,5 @@
 """
-Local FastAPI server wrapping the gap analyzer Lambda handler.
+FastAPI server wrapping the gap analyzer pipeline.
 Supports both regular POST and streaming SSE for progress updates.
 
 Usage:
@@ -15,15 +15,18 @@ import io
 import json
 import logging
 import os
+from contextlib import asynccontextmanager
 
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
-from auth import check_password, create_token, verify_token
+from auth import create_token, verify_token
+from database import init_db
+from database.user import verify_user, RequirePermission
 
 
 class _ColoredFormatter(logging.Formatter):
@@ -88,7 +91,15 @@ def _configure_loggers() -> None:
 
 _configure_loggers()
 
-app = FastAPI(title="Gap Analyzer")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Startup: ensure the DynamoDB users table exists."""
+    await asyncio.to_thread(init_db)
+    yield
+
+
+app = FastAPI(title="Gap Analyzer", lifespan=lifespan)
 
 _origins = os.getenv("ALLOWED_ORIGINS", "*")
 allowed_origins = [o.strip() for o in _origins.split(",")] if _origins != "*" else ["*"]
@@ -100,22 +111,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Endpoints that don't require a JWT token
-_PUBLIC_PATHS = {"/health", "/token", "/docs", "/openapi.json", "/redoc"}
-
-
 @app.middleware("http")
 async def jwt_auth_middleware(request: Request, call_next):
-    if request.url.path in _PUBLIC_PATHS or request.method == "OPTIONS":
+    # CORS preflight requests should always pass through
+    if request.method == "OPTIONS":
         return await call_next(request)
+
     try:
-        verify_token(request.headers.get("Authorization"))
+        # Attempt to decode the JWT and store payload on request.state
+        # Downstream dependencies (RequirePermission) will decide if this is required
+        auth_header = request.headers.get("Authorization")
+        if auth_header:
+            request.state.token_data = verify_token(auth_header)
+            request.state.auth_error = None
+        else:
+            request.state.token_data = None
+            request.state.auth_error = HTTPException(
+                status_code=401, detail="Missing or malformed Authorization header"
+            )
     except HTTPException as e:
-        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
+        # If the token is invalid/expired, store the error silently.
+        # The route dependency will raise it if the route is protected.
+        request.state.token_data = None
+        request.state.auth_error = e
+
     return await call_next(request)
 
 
 class TokenRequest(BaseModel):
+    email: str
     password: str
 
 
@@ -131,9 +155,10 @@ async def health():
 
 @app.post("/token", summary="Get a JWT token — valid for 24 hours")
 async def get_token(req: TokenRequest):
-    if not check_password(req.password):
-        raise HTTPException(status_code=401, detail="Wrong password")
-    token = create_token()
+    user = await asyncio.to_thread(verify_user, req.email, req.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    token = create_token(role=user.role)
     return {"token": token, "expires_in": "24h"}
 
 
@@ -175,7 +200,7 @@ async def run_pipeline_stream(file_content: str, use_case: str = "UC1"):
 
 
 @app.post("/analyze")
-async def analyze(req: AnalyzeRequest):
+async def analyze(req: AnalyzeRequest, _: dict = Depends(RequirePermission("analysis:run"))):
     from handler import lambda_handler
     result = await asyncio.to_thread(
         lambda_handler, {"file_content": req.file_content, "use_case": req.use_case}, None
@@ -187,7 +212,7 @@ async def analyze(req: AnalyzeRequest):
 
 
 @app.post("/analyze/stream")
-async def analyze_stream(req: AnalyzeRequest):
+async def analyze_stream(req: AnalyzeRequest, _: dict = Depends(RequirePermission("analysis:run"))):
     return StreamingResponse(
         run_pipeline_stream(req.file_content, req.use_case),
         media_type="text/event-stream",
@@ -196,7 +221,7 @@ async def analyze_stream(req: AnalyzeRequest):
 
 
 @app.post("/analyze/upload/stream")
-async def analyze_upload_stream(file: UploadFile = File(...), use_case: str = "UC1"):
+async def analyze_upload_stream(file: UploadFile = File(...), use_case: str = "UC1", _: dict = Depends(RequirePermission("analysis:run"))):
     contents = await file.read()
     filename = file.filename or ""
 
