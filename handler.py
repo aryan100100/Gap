@@ -30,14 +30,14 @@ def lambda_handler(event, context):
     use_case = event.get("use_case", "UC1") or "UC1"
 
     try:
-        summary, readiness_score = analyze_csv_content(file_content, use_case=use_case)
+        summary, readiness_score, breakdown = analyze_csv_content(file_content, use_case=use_case)
     except Exception as e:
         LOGGER.error("Pipeline failed: %s", e, exc_info=True)
         return _error(500, f"Analysis failed: {str(e)}")
 
     return {
         "statusCode": 200,
-        "body": {"summary": summary, "readiness_score": readiness_score},
+        "body": {"summary": summary, "readiness_score": readiness_score, "breakdown": breakdown},
         "headers": {"Content-Type": "application/json"},
     }
 

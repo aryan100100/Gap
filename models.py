@@ -494,3 +494,45 @@ def get_model_for_use_case(use_case: str) -> type[BaseModel]:
 
 # Backward-compat alias — existing imports of UAEStandardTaxInvoiceModel still work.
 UAEStandardTaxInvoiceModel = UC1StandardTaxInvoice
+
+
+# ── Scoring constants ─────────────────────────────────────────────────────────
+
+GREEN_CONFIDENCE_THRESHOLD = 0.75
+
+FIELD_CATEGORIES: dict[str, list[str]] = {
+    "invoice_details": [
+        "invoice_number", "invoice_issue_date", "invoice_type_code",
+        "invoice_currency_code", "invoice_transaction_type_code",
+        "payment_due_date", "business_process_type", "specification_identifier",
+        "payment_means_type_code",
+    ],
+    "seller_details": [
+        "seller_name", "seller_electronic_address", "seller_electronic_identifier",
+        "seller_legal_registration_identifier", "seller_legal_registration_identifier_type",
+        "seller_tax_identifier", "seller_tax_scheme_code", "seller_address_line_1",
+        "seller_city", "seller_country_subdivision", "seller_country_code",
+    ],
+    "buyer_details": [
+        "buyer_name", "buyer_electronic_address", "buyer_electronic_identifier",
+        "buyer_tax_identifier", "buyer_tax_scheme_code",
+        "buyer_legal_registration_identifier", "buyer_legal_registration_identifier_type",
+        "buyer_address_line_1", "buyer_city", "buyer_country_subdivision", "buyer_country_code",
+    ],
+    "document_totals": [
+        "sum_of_invoice_line_net_amount", "invoice_total_amount_without_tax",
+        "invoice_total_tax_amount", "invoice_total_amount_with_tax", "amount_due_for_payment",
+    ],
+    "tax_breakdown": [
+        "tax_category_taxable_amount", "tax_category_tax_amount",
+        "tax_category_code", "tax_category_rate",
+    ],
+    "invoice_line": [
+        "invoice_line_identifier", "invoiced_quantity",
+        "invoiced_quantity_unit_of_measure_code", "invoice_line_net_amount",
+        "item_net_price", "item_gross_price", "item_price_base_quantity",
+        "invoiced_item_tax_category_code", "invoiced_item_tax_rate",
+        "vat_line_amount_in_aed", "invoice_line_amount_in_aed",
+        "item_name", "item_description",
+    ],
+}
