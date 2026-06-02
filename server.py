@@ -196,9 +196,12 @@ async def run_pipeline_stream(file_content: str, use_case: str = "UC1"):
         yield sse("progress", {"stage": 3, "message": f"Approved {approved} mappings"})
 
         yield sse("progress", {"stage": 4, "message": "Calculating readiness score..."})
-        summary, readiness_score = scorer_agent.calculate_score(validated)
+        confidence_map = {f: v.get("confidence", 0.0) for f, v in raw_mappings.items()}
+        summary, readiness_score, breakdown = scorer_agent.calculate_score(
+            validated, confidence_map, column_samples, model_class
+        )
 
-        yield sse("result", {"summary": summary, "readiness_score": readiness_score})
+        yield sse("result", {"summary": summary, "readiness_score": readiness_score, "breakdown": breakdown})
 
     except Exception as e:
         yield sse("error", {"message": str(e)})

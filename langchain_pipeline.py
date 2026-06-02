@@ -6,7 +6,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-def analyze_csv_content(file_content: str, use_case: str = "UC1") -> tuple[dict, float]:
+def analyze_csv_content(file_content: str, use_case: str = "UC1") -> tuple[dict, float, dict]:
     """
     Multi-agent pipeline: CSV → UAE PINT invoice readiness score.
 
@@ -37,7 +37,10 @@ def analyze_csv_content(file_content: str, use_case: str = "UC1") -> tuple[dict,
     validated = critic_agent.validate_all_mappings(raw_mappings, headers, column_samples, model_class=model_class)
 
     LOGGER.info("Pipeline Stage 4: Scoring")
-    summary, readiness_score = scorer_agent.calculate_score(validated)
+    confidence_map = {f: v.get("confidence", 0.0) for f, v in raw_mappings.items()}
+    summary, readiness_score, breakdown = scorer_agent.calculate_score(
+        validated, confidence_map, column_samples, model_class
+    )
 
     LOGGER.info("Pipeline complete — readiness score: %.2f%%", readiness_score)
-    return summary, readiness_score
+    return summary, readiness_score, breakdown

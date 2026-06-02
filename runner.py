@@ -32,7 +32,7 @@ body = result.get("body", {})
 
 # Normalise: always output {summary, readiness_score} or {error}
 if result.get("statusCode") == 200:
-    out = {"summary": body.get("summary", {}), "readiness_score": body.get("readiness_score", 0)}
+    out = {"summary": body.get("summary", {}), "readiness_score": body.get("readiness_score", 0), "breakdown": body.get("breakdown", {})}
 else:
     out = {"error": body.get("error", "unknown"), "summary": {}, "readiness_score": 0}
 
