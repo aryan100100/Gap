@@ -23,7 +23,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
-from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
+from agents import critic_agent, csv_agent, mapper_agent, scorer_agent, validator_agent
+from agents.validator_agent import CSVValidationError
 from auth import create_token, verify_token
 from database import init_db
 from database.user import verify_user, RequirePermission
@@ -170,6 +171,10 @@ async def run_pipeline_stream(file_content: str, use_case: str = "UC1"):
     try:
         from models import get_model_for_use_case
         model_class = get_model_for_use_case(use_case)
+
+        yield sse("progress", {"stage": 0, "message": "Validating file structure..."})
+        await asyncio.to_thread(validator_agent.validate_csv_structure, file_content)
+        yield sse("progress", {"stage": 0, "message": "File structure valid — header row confirmed"})
 
         yield sse("progress", {"stage": 1, "message": "Parsing CSV columns..."})
         headers = await asyncio.to_thread(csv_agent.extract_headers, file_content)
