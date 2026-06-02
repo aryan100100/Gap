@@ -1,6 +1,6 @@
 import logging
 
-from agents import critic_agent, csv_agent, mapper_agent, scorer_agent
+from agents import critic_agent, csv_agent, mapper_agent, scorer_agent, validator_agent
 
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
@@ -10,6 +10,7 @@ def analyze_csv_content(file_content: str, use_case: str = "UC1") -> tuple[dict,
     """
     Multi-agent pipeline: CSV → UAE PINT invoice readiness score.
 
+    Stage 0 — ValidatorAgent   (LLM): confirm row 0 is a genuine header row
     Stage 1 — CSVParserAgent   (deterministic): extract headers and column samples
     Stage 2 — FieldMapperAgent (LLM + CoT):    propose column → field mappings
     Stage 3 — CriticAgent      (LLM + anti-FP bias): challenge every mapping
@@ -20,6 +21,9 @@ def analyze_csv_content(file_content: str, use_case: str = "UC1") -> tuple[dict,
     from models import get_model_for_use_case
     model_class = get_model_for_use_case(use_case)
     LOGGER.info("Pipeline use_case=%s model=%s (%d fields)", use_case, model_class.__name__, len(model_class.model_fields))
+
+    LOGGER.info("Pipeline Stage 0: CSV structure validation (LLM)")
+    validator_agent.validate_csv_structure(file_content)
 
     LOGGER.info("Pipeline Stage 1: CSV parsing")
     headers = csv_agent.extract_headers(file_content)

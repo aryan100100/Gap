@@ -17,3 +17,10 @@ venv
 ※ recap: Rewriting the gap analyzer to use 51 MoF-mandated UAE invoice fields.
   models.py is done; next step is committing all other changed files by staging them
   individually with git add, skipping models.py. (disable recaps in /config)z
+UC_MODELS_PLAN.md
+PHASE3_FEATURE_DESIGN_QA.md
+PHASES.md
+PHASE3_DESIGN_REVIEW.md
+GAP_ANALYZER_TOOL_DOCS.md
+FEATURE_SUGGESTIONS.md
+PR4_TCA380_review.md

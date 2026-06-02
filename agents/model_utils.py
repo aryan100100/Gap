@@ -1,3 +1,5 @@
+import os
+
 import boto3
 from langchain_aws import ChatBedrock
 from pydantic import BaseModel
@@ -8,7 +10,7 @@ _bedrock_client = None
 def _get_bedrock_client():
     global _bedrock_client
     if _bedrock_client is None:
-        _bedrock_client = boto3.client("bedrock-runtime", region_name="us-east-1")
+        _bedrock_client = boto3.client("bedrock-runtime", region_name=os.getenv("BEDROCK_REGION", "us-east-1"))
     return _bedrock_client
 
 
