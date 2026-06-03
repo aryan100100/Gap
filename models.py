@@ -506,12 +506,18 @@ FIELD_CATEGORIES: dict[str, list[str]] = {
         "invoice_currency_code", "invoice_transaction_type_code",
         "payment_due_date", "business_process_type", "specification_identifier",
         "payment_means_type_code",
+        # UC6/UC7 — Summary / Continuous supplies
+        "invoicing_period_start_date", "invoicing_period_end_date",
+        # UC12/UC13/UC16 — Credit notes
+        "credit_note_reason_code", "preceding_invoice_reference",
     ],
     "seller_details": [
         "seller_name", "seller_electronic_address", "seller_electronic_identifier",
         "seller_legal_registration_identifier", "seller_legal_registration_identifier_type",
         "seller_tax_identifier", "seller_tax_scheme_code", "seller_address_line_1",
         "seller_city", "seller_country_subdivision", "seller_country_code",
+        # UC5/UC13 — Disclosed Agent Billing
+        "principal_identifier",
     ],
     "buyer_details": [
         "buyer_name", "buyer_electronic_address", "buyer_electronic_identifier",
