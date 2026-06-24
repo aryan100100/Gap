@@ -1,7 +1,6 @@
 langchain
 langchain-community
-langchain-aws
-boto3
+langchain-google-genai
 fastapi
 uvicorn[standard]
 pydantic

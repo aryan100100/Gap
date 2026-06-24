@@ -1,0 +1,123 @@
+Date,Transaction type,Num,Name,Memory,Due date,Amount,Open balance,A/P paid,A/R paid,Account name,Account number,Customer bill address,Bill to,Check printed,Cleared,Created by,Created on,Customer,Customer full name,Customer/Vendor message,Delivery address,Estimate status,Expiration date,Modified by,Modified on,Payment method,PO status,Product/Service,REF #,Sales printed,Sent,Ship to,Ship via,Tax amount,Taxable Amount,Term,Transaction type,Account type,Vendor
+01/28/2026,Invoice,1002,Bill's Windsurf Shop,,02/27/2026,175.00,0.00,,Paid,Accounts Receivable (A/R),,12 Ocean Dr. Half Moon Bay CA 94213,"Bill Lucchini
+Bill's Windsurf Shop
+12 Ocean Dr.
+Half Moon Bay, CA  94213",,,Craig Carlson,05/12/2026 02:57:16 PM,Bill's Windsurf Shop,Bill's Windsurf Shop,Thank you for your business and have a great day!,Surf@Intuit.com,,,Craig Carlson,05/14/2026 12:56:01 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+01/28/2026,Invoice,1030,Freeman Sporting Goods:0969 Ocean View Road,,02/27/2026,226.75,0.00,,Paid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Sasha Tillou
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/14/2026 01:29:56 PM,0969 Ocean View Road,Freeman Sporting Goods:0969 Ocean View Road,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/14/2026 01:31:45 PM,,,,,No,No,,,10.50,131.25,Net 30,Invoice,Accounts receivable (A/R),
+02/28/2026,Invoice,1031,Freeman Sporting Goods:0969 Ocean View Road,,03/30/2026,387.00,0.00,,Paid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Sasha Tillou
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/14/2026 01:30:49 PM,0969 Ocean View Road,Freeman Sporting Goods:0969 Ocean View Road,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/15/2026 01:13:33 PM,,,,,No,No,,,22.00,275.00,Net 30,Invoice,Accounts receivable (A/R),
+03/07/2026,Invoice,1024,Red Rock Diner,,04/06/2026,156.00,156.00,,Unpaid,Accounts Receivable (A/R),,500 Red Rock Rd. Bayshore CA 94326,"Stephanie Martini
+Red Rock Diner
+500 Red Rock Rd.
+Bayshore, CA  94326",,,Craig Carlson,05/14/2026 12:44:45 PM,Red Rock Diner,Red Rock Diner,Thank you for your business and have a great day!,qbwebsamplecompany@yahoo.com,,,Craig Carlson,05/14/2026 12:44:45 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+03/27/2026,Invoice,1016,Kookies by Kathy,,04/26/2026,75.00,75.00,,Unpaid,Accounts Receivable (A/R),,789 Sugar Lane Middlefield CA 94303,"Kathy Kuplis
+Kookies by Kathy
+789 Sugar Lane
+Middlefield, CA  94303",,,Craig Carlson,05/13/2026 03:18:18 PM,Kookies by Kathy,Kookies by Kathy,Thank you for your business and have a great day!,qbwebsamplecompany@yahoo.com,,,Craig Carlson,05/13/2026 03:18:18 PM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+03/28/2026,Invoice,1025,Amy's Bird Sanctuary,,04/27/2026,205.00,0.00,,Paid,Accounts Receivable (A/R),,4581 Finch St. Bayshore CA 94326,"Amy Lauterbach
+Amy's Bird Sanctuary
+4581 Finch St.
+Bayshore, CA  94326",,,Craig Carlson,05/14/2026 12:49:30 PM,Amy's Bird Sanctuary,Amy's Bird Sanctuary,Thank you for your business and have a great day!,Birds@Intuit.com,,,Craig Carlson,05/14/2026 12:51:28 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+03/28/2026,Invoice,1027,Bill's Windsurf Shop,,04/27/2026,85.00,85.00,,Unpaid,Accounts Receivable (A/R),,12 Ocean Dr. Half Moon Bay CA 94213,"Bill Lucchini
+Bill's Windsurf Shop
+12 Ocean Dr.
+Half Moon Bay, CA  94213",,,Craig Carlson,05/14/2026 12:54:08 PM,Bill's Windsurf Shop,Bill's Windsurf Shop,Thank you for your business and have a great day!,Surf@Intuit.com,,,Craig Carlson,05/14/2026 12:54:08 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+03/28/2026,Invoice,1028,Freeman Sporting Goods:55 Twin Lane,,04/27/2026,81.00,81.00,,Unpaid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Amelia
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/14/2026 01:22:13 PM,55 Twin Lane,Freeman Sporting Goods:55 Twin Lane,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/14/2026 01:22:27 PM,,,,,No,No,,,6.00,75.00,Net 30,Invoice,Accounts receivable (A/R),
+03/28/2026,Invoice,1029,Dukes Basketball Camp,,04/27/2026,460.40,0.00,,Paid,Accounts Receivable (A/R),,25 Court St. Tucson AZ 85719,"Peter Dukes
+Dukes Basketball Camp
+25 Court St.
+Tucson, AZ  85719",,,Craig Carlson,05/14/2026 01:27:49 PM,Dukes Basketball Camp,Dukes Basketball Camp,Thank you for your business and have a great day!,Dukes_bball@intuit.com,,,Craig Carlson,05/14/2026 01:28:29 PM,,,,,No,No,,,38.40,422.00,Net 30,Invoice,Accounts receivable (A/R),
+04/06/2026,Invoice,1006,Freeman Sporting Goods:55 Twin Lane,,05/06/2026,86.40,0.00,,Paid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Amelia
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/12/2026 03:06:59 PM,55 Twin Lane,Freeman Sporting Goods:55 Twin Lane,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/14/2026 01:23:11 PM,,,,,No,No,,,6.40,80.00,Net 30,Invoice,Accounts receivable (A/R),
+04/20/2026,Invoice,1007,John Melton,,05/20/2026,750.00,450.00,,Unpaid,Accounts Receivable (A/R),,85 Pine St. Menlo Park CA 94304,"John Melton
+85 Pine St.
+Menlo Park, CA  94304",,,Craig Carlson,05/12/2026 03:10:40 PM,John Melton,John Melton,Thank you for your business and have a great day!,John@Melton.com,,,Craig Carlson,05/13/2026 11:06:49 AM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+04/23/2026,Invoice,1021,Amy's Bird Sanctuary,,05/23/2026,459.00,239.00,,Unpaid,Accounts Receivable (A/R),,4581 Finch St. Bayshore CA 94326,"Amy Lauterbach
+Amy's Bird Sanctuary
+4581 Finch St.
+Bayshore, CA  94326",,,Craig Carlson,05/14/2026 12:40:06 PM,Amy's Bird Sanctuary,Amy's Bird Sanctuary,Thank you for your business and have a great day!,Birds@Intuit.com,,,Craig Carlson,05/14/2026 01:39:32 PM,,,,,No,No,,,34.00,425.00,Net 30,Invoice,Accounts receivable (A/R),
+04/23/2026,Invoice,1022,Jeff's Jalopies,,05/23/2026,81.00,81.00,,Unpaid,Accounts Receivable (A/R),,12 Willow Rd. Menlo Park CA 94305,"Jeff Chin
+Jeff's Jalopies
+12 Willow Rd.
+Menlo Park, CA  94305",,,Craig Carlson,05/14/2026 12:41:24 PM,Jeff's Jalopies,Jeff's Jalopies,Thank you for your business and have a great day!,Jalopies@intuit.com,,,Craig Carlson,05/14/2026 01:25:43 PM,,,,,No,No,,,6.00,75.00,Net 30,Invoice,Accounts receivable (A/R),
+04/29/2026,Invoice,1017,Sushi by Katsuyuki,,05/29/2026,80.00,0.00,,Paid,Accounts Receivable (A/R),,898 Elm St. Maplewood NJ 07040,"Katsuyuki Yanagawa
+Sushi by Katsuyuki
+898 Elm St.
+Maplewood, NJ  07040",,,Craig Carlson,05/13/2026 03:28:08 PM,Sushi by Katsuyuki,Sushi by Katsuyuki,Thank you for your business and have a great day!,Sushi@intuit.com,,,Craig Carlson,05/15/2026 12:52:44 PM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/01/2026,Invoice,1012,Shara Barnett:Barnett Design,,05/31/2026,274.50,274.50,,Unpaid,Accounts Receivable (A/R),,19 Main St. Middlefield CA 94303,"Shara Barnett
+Barnett Design
+19 Main St.
+Middlefield, CA  94303",,,Craig Carlson,05/13/2026 11:16:52 AM,Barnett Design,Shara Barnett:Barnett Design,Thank you for your business and have a great day!,Design@intuit.com,,,Craig Carlson,05/13/2026 11:16:52 AM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/03/2026,Invoice,1004,Cool Cars,,06/02/2026,"2,369.52",0.00,,Paid,Accounts Receivable (A/R),,65 Ocean Dr. Half Moon Bay CA 94213,"Grace Pariente
+Cool Cars
+65 Ocean Dr.
+Half Moon Bay, CA  94213",,,Craig Carlson,05/12/2026 03:04:04 PM,Cool Cars,Cool Cars,Thank you for your business and have a great day!,Cool_Cars@intuit.com,,,Craig Carlson,05/15/2026 12:59:21 PM,,,,,No,No,,,175.52,"2,194.00",Net 30,Invoice,Accounts receivable (A/R),
+05/03/2026,Invoice,1013,Travis Waldron,,06/02/2026,81.00,0.00,,Paid,Accounts Receivable (A/R),,78 First St. Monlo Park CA 94304,"Travis Waldron
+78 First St.
+Monlo Park, CA  94304",,,Craig Carlson,05/13/2026 11:24:29 AM,Travis Waldron,Travis Waldron,Thank you for your business and have a great day!,Travis@Waldron.com,,,Craig Carlson,05/14/2026 01:35:42 PM,,,,,No,No,,,6.00,75.00,Net 30,Invoice,Accounts receivable (A/R),
+05/06/2026,Invoice,1005,Freeman Sporting Goods:55 Twin Lane,,06/05/2026,54.00,4.00,,Unpaid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Amelia
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/12/2026 03:05:48 PM,55 Twin Lane,Freeman Sporting Goods:55 Twin Lane,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/14/2026 01:23:52 PM,,,,,No,No,,,4.00,50.00,Net 30,Invoice,Accounts receivable (A/R),
+05/06/2026,Invoice,1018,Sushi by Katsuyuki,,06/05/2026,80.00,80.00,,Unpaid,Accounts Receivable (A/R),,898 Elm St. Maplewood NJ 07040,"Katsuyuki Yanagawa
+Sushi by Katsuyuki
+898 Elm St.
+Maplewood, NJ  07040",,,Craig Carlson,05/13/2026 03:29:00 PM,Sushi by Katsuyuki,Sushi by Katsuyuki,Thank you for your business and have a great day!,Sushi@intuit.com,,,Craig Carlson,05/13/2026 03:29:00 PM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/12/2026,Invoice,1001,Amy's Bird Sanctuary,"Front yard, hedges, and sidewalks",06/11/2026,108.00,0.00,,Paid,Accounts Receivable (A/R),,4581 Finch St. Bayshore CA 94326,"Amy Lauterbach
+Amy's Bird Sanctuary
+4581 Finch St.
+Bayshore, CA  94326",,,Craig Carlson,05/12/2026 02:49:30 PM,Amy's Bird Sanctuary,Amy's Bird Sanctuary,Thank you for your business and have a great day!,Birds@Intuit.com,,,Craig Carlson,05/14/2026 01:25:20 PM,,,,,No,No,,,8.00,100.00,Net 30,Invoice,Accounts receivable (A/R),
+05/12/2026,Invoice,1009,Travis Waldron,,06/11/2026,103.55,0.00,,Paid,Accounts Receivable (A/R),,78 First St. Monlo Park CA 94304,"Travis Waldron
+78 First St.
+Monlo Park, CA  94304",,,Craig Carlson,05/12/2026 03:38:07 PM,Travis Waldron,Travis Waldron,Thank you for your business and have a great day!,Travis@Waldron.com,,,Craig Carlson,05/13/2026 11:17:33 AM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/12/2026,Invoice,1032,Travis Waldron,,06/11/2026,414.72,414.72,,Unpaid,Accounts Receivable (A/R),,78 First St. Monlo Park CA 94304,"Travis Waldron
+78 First St.
+Monlo Park, CA  94304",,,Craig Carlson,05/14/2026 01:36:31 PM,Travis Waldron,Travis Waldron,Thank you for your business and have a great day!,Travis@Waldron.com,,,Craig Carlson,05/14/2026 01:36:31 PM,,,,,No,No,,,30.72,384.00,Net 30,Invoice,Accounts receivable (A/R),
+05/13/2026,Invoice,1010,Weiskopf Consulting,,06/12/2026,375.00,375.00,,Unpaid,Accounts Receivable (A/R),,45612 Main St. Bayshore CA 94326,"Nicola Weiskopf
+Weiskopf Consulting
+45612 Main St.
+Bayshore, CA  94326",,,Craig Carlson,05/13/2026 11:09:08 AM,Weiskopf Consulting,Weiskopf Consulting,Thank you for your business and have a great day!,Consulting@intuit.com,,,Craig Carlson,05/13/2026 11:09:08 AM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/13/2026,Invoice,1015,Paulsen Medical Supplies,,06/12/2026,954.75,954.75,,Unpaid,Accounts Receivable (A/R),,900 Main St. Middlefield CA 94303,"Kathy Paulsen
+Paulsen Medical Supplies
+900 Main St.
+Middlefield, CA  94303",,,Craig Carlson,05/13/2026 11:43:20 AM,Paulsen Medical Supplies,Paulsen Medical Supplies,Thank you for your business and have a great day!,Medical@intuit.com,,,Craig Carlson,05/13/2026 11:43:20 AM,,,,,No,No,,,,,Net 30,Invoice,Accounts receivable (A/R),
+05/13/2026,Invoice,1019,Sushi by Katsuyuki,,06/12/2026,80.00,80.00,,Unpaid,Accounts Receivable (A/R),,898 Elm St. Maplewood NJ 07040,"Katsuyuki Yanagawa
+Sushi by Katsuyuki
+898 Elm St.
+Maplewood, NJ  07040",,,Craig Carlson,05/13/2026 03:29:27 PM,Sushi by Katsuyuki,Sushi by Katsuyuki,Thank you for your business and have a great day!,Sushi@intuit.com,,,Craig Carlson,05/14/2026 12:18:01 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+05/13/2026,Invoice,1023,Red Rock Diner,,06/12/2026,70.00,70.00,,Unpaid,Accounts Receivable (A/R),,500 Red Rock Rd. Bayshore CA 94326,"Stephanie Martini
+Red Rock Diner
+500 Red Rock Rd.
+Bayshore, CA  94326",,,Craig Carlson,05/14/2026 12:42:59 PM,Red Rock Diner,Red Rock Diner,Thank you for your business and have a great day!,qbwebsamplecompany@yahoo.com,,,Craig Carlson,05/14/2026 12:42:59 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+05/14/2026,Invoice,1033,Geeta Kalapatapu,,06/13/2026,629.10,629.10,,Unpaid,Accounts Receivable (A/R),,1987 Main St. Middlefield CA 94303,"Geeta Kalapatapu
+1987 Main St.
+Middlefield, CA  94303",,,Craig Carlson,05/14/2026 01:41:59 PM,Geeta Kalapatapu,Geeta Kalapatapu,Thank you for your business and have a great day!,Geeta@Kalapatapu.com,,,Craig Carlson,05/14/2026 01:42:08 PM,,,,,No,No,,,46.60,582.50,Net 30,Invoice,Accounts receivable (A/R),
+05/14/2026,Invoice,1034,Rondonuwu Fruit and Vegi,,06/13/2026,78.60,78.60,,Unpaid,Accounts Receivable (A/R),,847 California Ave. San Jose CA 95021,"Rondonuwu Fruit and Vegi
+847 California Ave.
+San Jose, CA  95021",,,Craig Carlson,05/14/2026 01:45:12 PM,Rondonuwu Fruit and Vegi,Rondonuwu Fruit and Vegi,Thank you for your business and have a great day!,Tony@Rondonuwu.com,,,Craig Carlson,05/14/2026 01:45:12 PM,,,,,No,No,,,3.60,45.00,Net 30,Invoice,Accounts receivable (A/R),
+05/15/2026,Invoice,1035,Mark Cho,,06/14/2026,314.28,314.28,,Unpaid,Accounts Receivable (A/R),,36 Willow Rd Menlo Park CA 94304,"Mark Cho
+36 Willow Rd
+Menlo Park, CA  94304",,,Craig Carlson,05/15/2026 12:57:24 PM,Mark Cho,Mark Cho,Thank you for your business and have a great day!,Mark@Cho.com,,,Craig Carlson,05/15/2026 12:57:24 PM,,,,,No,No,,,23.28,291.00,Net 30,Invoice,Accounts receivable (A/R),
+05/15/2026,Invoice,1036,Freeman Sporting Goods:0969 Ocean View Road,,06/14/2026,477.50,477.50,,Unpaid,Accounts Receivable (A/R),,370 Easy St. Middlefield CA 94482,"Sasha Tillou
+Freeman Sporting Goods
+370 Easy St.
+Middlefield, CA  94482",,,Craig Carlson,05/15/2026 01:15:36 PM,0969 Ocean View Road,Freeman Sporting Goods:0969 Ocean View Road,Thank you for your business and have a great day!,Sporting_goods@intuit.com,,,Craig Carlson,05/15/2026 01:15:36 PM,,,,,No,No,,,,0.00,Net 30,Invoice,Accounts receivable (A/R),
+05/15/2026,Invoice,1037,Sonnenschein Family Store,,06/14/2026,362.07,362.07,,Unpaid,Accounts Receivable (A/R),,5647 Cypress Hill Ave. Middlefield CA 94303,"Russ Sonnenschein
+Sonnenschein Family Store
+5647 Cypress Hill Ave.
+Middlefield, CA  94303",,,Craig Carlson,05/15/2026 01:16:17 PM,Sonnenschein Family Store,Sonnenschein Family Store,Thank you for your business and have a great day!,Familiystore@intuit.com,,,Craig Carlson,05/15/2026 01:16:17 PM,,,,,No,No,,,26.82,335.25,Net 30,Invoice,Accounts receivable (A/R),
+TOTAL,,,,,,"$10,134.14","$5,281.52",,,,,,,,,,,,,,,,,,,,,,,,,,,$447.84,"$5,540.00",,,,
+
+
+
+" Friday, June 12, 2026 04:51 PM GMTZ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

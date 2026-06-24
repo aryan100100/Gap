@@ -1,17 +1,6 @@
 import os
 
-import boto3
-from langchain_aws import ChatBedrock
 from pydantic import BaseModel
-
-_bedrock_client = None
-
-
-def _get_bedrock_client():
-    global _bedrock_client
-    if _bedrock_client is None:
-        _bedrock_client = boto3.client("bedrock-runtime", region_name=os.getenv("BEDROCK_REGION", "us-east-1"))
-    return _bedrock_client
 
 
 def get_field_descriptions(model_class: type[BaseModel] | None = None) -> dict[str, str]:
@@ -34,9 +23,7 @@ def sanitize_json(text: str) -> str:
     # Remove markdown code fences
     if text.startswith("```"):
         lines = text.split("\n")
-        # Skip first line (```json or ```)
         start = 1
-        # Find closing ``` or use end of text
         end = len(lines)
         for i in range(len(lines) - 1, 0, -1):
             if lines[i].strip() == "```":
@@ -44,18 +31,15 @@ def sanitize_json(text: str) -> str:
                 break
         text = "\n".join(lines[start:end])
 
-    # Trim whitespace
     text = text.strip()
 
     # Find JSON boundaries if response has extra text
     if not text.startswith("{"):
-        # Try to find first {
         start_idx = text.find("{")
         if start_idx != -1:
             text = text[start_idx:]
 
     if not text.endswith("}"):
-        # Try to find last }
         end_idx = text.rfind("}")
         if end_idx != -1:
             text = text[:end_idx + 1]
@@ -63,14 +47,26 @@ def sanitize_json(text: str) -> str:
     return text
 
 
-def get_llm() -> ChatBedrock:
+def get_llm():
     """
-    Get LLM with no token limit (uses model's maximum context).
-    Claude Haiku 4.5 supports up to 200K tokens output.
+    Get LLM using Google Gemini via free-tier API key.
+    Set GEMINI_API_KEY environment variable before running.
+    Free tier model: gemini-2.0-flash (fast, generous free quota).
     """
-    return ChatBedrock(
-        model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0",
-        region_name="us-east-1",
-        client=_get_bedrock_client(),
-        model_kwargs={"temperature": 0.0, "max_tokens": 8096},
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise EnvironmentError(
+            "GEMINI_API_KEY environment variable is not set.\n"
+            "Get a free key at: https://aistudio.google.com/app/apikey\n"
+            "Then set it: export GEMINI_API_KEY=your_key_here"
+        )
+
+    return ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        google_api_key=api_key,
+        temperature=0,
+        max_output_tokens=16384,
+        response_mime_type="application/json",
     )

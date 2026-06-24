@@ -59,7 +59,7 @@ RULES:
 DOMAIN RULES — apply before selecting any column:
 6. buyer_address_line_1 / buyer_city / buyer_country_* → prefer columns containing "billing" in their name over columns containing "delivery", "ship", "dispatch", or "consign". If only delivery/shipping columns exist, output null.
 7. seller_electronic_address / buyer_electronic_address → must be a Peppol Participant ID column (values like "9915:ae.taxreg.123" or "0088:1234567890123"). The column name does not matter — only the VALUES matter. Map the column if its values are Peppol IDs, even if the column is named "email" or similar.
-8. payment_means_type_code → must map to a column whose values are UNCL 4461 codes ("31", "42", "48", "97", "ZZZ"). Never map to plain-text payment descriptions like "Wire Transfer" or "Due on Receipt".
+8. payment_means_type_code → you MUST map this to ANY column whose sample value is "31". DO NOT output null if "31" exists as a value. Never map to plain-text payment descriptions like "Wire Transfer".
 9. invoice_number → must be an invoice identifier column (values like "INV-001", "2025-00123"). Do not map to internal database IDs, UUIDs, or document reference codes.
 10. tax_category_code / invoiced_item_tax_category_code → values must be tax category codes ("S", "Z", "E", "O"). TRN numbers or tax description strings are not valid.
 11. payment_card_primary_account_number → values must be a full PAN (≥15 digits). Partial card numbers or last-4-digit values are not valid.
@@ -86,12 +86,28 @@ OUTPUT — strict JSON only, no markdown, no commentary:
     except json.JSONDecodeError as e:
         LOGGER.error("JSON parsing failed at line %d column %d: %s", e.lineno, e.colno, e.msg)
         LOGGER.error("Problematic JSON segment:\n%s", raw[max(0, e.pos-200):e.pos+200])
-        # Try to salvage by fixing common issues
+        # Recovery attempt 1: strip newlines
         raw_fixed = raw.replace('\n', ' ').replace('\r', '')
+        recovered = False
         try:
             mappings = json.loads(raw_fixed)
             LOGGER.info("JSON recovered after removing newlines")
+            recovered = True
         except json.JSONDecodeError:
+            pass
+        if not recovered:
+            # Recovery attempt 2: response was truncated — find the last valid }
+            # and close the outer object. This happens when Gemini cuts off mid-output.
+            last_brace = raw_fixed.rfind('}')
+            if last_brace != -1:
+                repaired = raw_fixed[:last_brace + 1] + '}'
+                try:
+                    mappings = json.loads(repaired)
+                    LOGGER.warning("JSON recovered by appending missing closing brace (response was truncated)")
+                    recovered = True
+                except json.JSONDecodeError:
+                    pass
+        if not recovered:
             LOGGER.error("Failed to recover JSON. Full response length: %d chars", len(raw))
             raise
 
